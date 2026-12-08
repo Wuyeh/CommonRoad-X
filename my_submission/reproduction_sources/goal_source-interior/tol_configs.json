@@ -1,0 +1,31 @@
+{
+  "default": {
+    "fric": 0.999985,
+    "wfrac": 0.99999,
+    "road_margin": 8e-07,
+    "goal_margin": 1.2e-08,
+    "road_vertices": false,
+    "guess": "ingress",
+    "iters": 95,
+    "avoid": false,
+    "clear_h": 8,
+    "emax_accept": 0.0005,
+    "thmax_accept": 0.002,
+    "side_pts": 1,
+    "entry_rank": 1
+  },
+  "scenarios": {
+    "DEU_AugsburgCRC26P-16_16105_I-1": {
+      "N": 44
+    },
+    "DEU_AugsburgCRC26P-56_16903_I-1": {
+      "N": 50
+    },
+    "DEU_ErlangenCRC26P-4_17901_I-1": {
+      "N": 27
+    },
+    "DEU_ErlangenCRC26P-61_18104_I-1": {
+      "N": 20
+    }
+  }
+}

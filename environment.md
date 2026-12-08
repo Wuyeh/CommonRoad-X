@@ -27,9 +27,10 @@ python -m planner --submission my_submission \
 
 All 100 public scenarios: replace the `--scenarios` argument by `--public`.
 
-Every saved drive in `solutions.zip` was produced by this command from this `my_submission` directory; the
-`source.sha256` in each `metadata.json` is the hash of this directory. The drives were produced twice, once with one
-process per scenario and once with several scenarios per process, with identical trajectories and identical traffic.
+All 100 result directories were exported by the official planner CLI from the same source tree packaged in
+`submission.zip`. Each scenario was run twice in a fresh process with the single-thread settings above. The
+two runs were checked for matching ego states, complete recorded traffic, and SM1. Each metadata file
+identifies the final source tree and the original public input.
 
 ## Replanning interval 200 and route announcement
 
@@ -38,8 +39,13 @@ process per scenario and once with several scenarios per process, with identical
 to at most this many states and calls the planner again when they are used up, so the interval is an upper limit:
 every planner source decides how many states it hands over per call.
 
-- 97 scenarios: the planner source hands over 5 states per call, exactly as with an interval of 5. These
+- 86 scenarios: the planner source hands over 5 states per call, exactly as with an interval of 5. These
   drives and their traffic are identical, state for state, to the drives we obtained with an interval of 5.
+- The 11 scenarios with dispatch entries starting with `sweep_` or `goal_` hand over the complete plan on the
+  first call. For 16603 and 16604 the path accounts for the observed lead vehicle at the lane fork. For 30502,
+  30882 and 30940 the planner chooses a lane-change path or a passing clearance using observations at the
+  start of the drive. The six remaining scenarios use entry curves constructed from the public goal geometry.
+  These sources generate states by integrating steering-rate and acceleration inputs with the official KS model.
 - 2 scenarios (DEU_EssenCRC26P-52_69346_I-1 and DEU_IbbenbuerenCRC26E-10_13103_I-1): the source
   `reproduction_sources/whole_plan_handover/` computes the whole drive at the first call and hands over the
   complete plan at once. The framework passes the pending ego states to the
@@ -82,11 +88,13 @@ another machine may therefore give trajectories that differ from the saved ones 
   evaluator are not used to lower the cost.
 - Per-scenario settings (`tol_configs.json`): horizon length, margins to the road boundary and the goal region,
   solver options and the choice of start guess.
-- Start guesses (`deployed_ego.json`, `own_controls.json`, `ego_controls` / `inputs` entries): trajectories or input
-  sequences of our own ego vehicle from earlier runs of our planner. They are used as initial guesses of the
-  optimizer only. No trajectories of other traffic participants are stored anywhere in the submission.
-  The source `whole_plan_handover` stores no trajectories at all: its start guess is built from the lanelet
-  reference path, and it chooses the number of steps at run time among the listed candidates (lowest cost).
+- Some retained planners use trajectories or controls of our own ego vehicle from previous runs
+  (`deployed_ego.json`, `own_controls.json`, and `ego_controls` or `inputs` entries).
+  Depending on the source, these provide an optimizer initial guess or a reference for constructing control
+  candidates. For example, 11303 reparameterizes one of our own control sequences and integrates candidate
+  inputs from the current initial state. The 11 new planners construct their drives from public geometry and
+  current observations. The `whole_plan_handover` source starts from a lanelet reference path and selects among
+  the configured horizon lengths at runtime.
 - Traffic: the planners use the traffic that the framework provides at the current time step and predictions made
   from it. In the junction scenarios 67720 and 67725 the settings contain a passing corridor at fixed time steps
   and the planner reads the observed states of one named vehicle (30610) up to the current time step; the source

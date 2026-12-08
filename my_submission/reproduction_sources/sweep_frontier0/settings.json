@@ -1,0 +1,12 @@
+{
+  "default": {
+    "initial": "path",
+    "margin": 3e-07,
+    "iterations": 25,
+    "reference": "finite",
+    "lat": 0.4,
+    "lon": 0,
+    "dwell": 1,
+    "portion": 0.6
+  }
+}

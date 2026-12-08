@@ -1,0 +1,8 @@
+{
+  "default": {
+    "margin": 1e-07,
+    "iterations": 40,
+    "reference": "finite",
+    "entry_rank": 0
+  }
+}

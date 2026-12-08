@@ -1,0 +1,29 @@
+{
+  "default": {
+    "guess": "bend@0.0",
+    "iters": 32,
+    "polish_iters": 20,
+    "road_margin": 2e-05,
+    "goal_margin": 1e-05,
+    "fric": 0.99999,
+    "wfrac": 0.99999,
+    "iterations": 28,
+    "continuation": [
+      0.3,
+      0.0
+    ],
+    "clear_h": 6
+  },
+  "scenarios": {
+    "DEU_AugsburgCRC26P-32_16604_I-1": {
+      "N": 33,
+      "strategy": "fork",
+      "side": 1,
+      "clearance": 1.817,
+      "ahead": 10,
+      "exit": 0,
+      "brake": 8.8,
+      "hold": 2.8
+    }
+  }
+}
