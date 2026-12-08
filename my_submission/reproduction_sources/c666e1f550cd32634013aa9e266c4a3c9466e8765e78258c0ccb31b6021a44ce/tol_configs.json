@@ -1,0 +1,38 @@
+{
+  "default": {
+    "fric": 0.9999,
+    "goal_margin": 1e-05,
+    "road_margin": 0.0001,
+    "wfrac": 0.9999
+  },
+  "scenarios": {
+    "DEU_AugsburgCRC26P-23_16302_I-1": {
+      "N": [
+        22
+      ],
+      "avoid": false,
+      "center_branch": [
+        "basins",
+        "full-sqp-1-0.5",
+        1
+      ],
+      "guess": "path",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_FlensburgCRC26E-71_11402_I-1": {
+      "N": [
+        18
+      ],
+      "avoid": false,
+      "center_branch": [
+        "smooth",
+        "smooth-straight",
+        1
+      ],
+      "guess": "path",
+      "replan": false,
+      "road_vertices": false
+    }
+  }
+}

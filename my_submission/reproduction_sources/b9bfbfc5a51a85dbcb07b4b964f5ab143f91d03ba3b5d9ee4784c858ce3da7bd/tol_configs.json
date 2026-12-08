@@ -1,0 +1,28 @@
+{
+  "default": {
+    "fric": 0.9999,
+    "goal_margin": 1e-05,
+    "road_margin": 0.0001,
+    "wfrac": 0.9999
+  },
+  "scenarios": {
+    "DEU_AugsburgCRC26P-32_16700_I-1": {
+      "N": [
+        14
+      ],
+      "avoid": false,
+      "guess": "line",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_JenaCRC26P-36_20500_I-1": {
+      "N": [
+        24
+      ],
+      "avoid": false,
+      "guess": "path",
+      "replan": false,
+      "road_vertices": false
+    }
+  }
+}

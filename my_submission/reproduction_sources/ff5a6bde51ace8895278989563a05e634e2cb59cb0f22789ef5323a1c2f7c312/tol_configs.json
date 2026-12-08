@@ -1,0 +1,19 @@
+{
+  "default": {
+    "fric": 0.9999,
+    "goal_margin": 1e-05,
+    "road_margin": 0.0001,
+    "wfrac": 0.9999
+  },
+  "scenarios": {
+    "DEU_FlensburgCRC26E-92_11602_I-1": {
+      "N": [
+        22
+      ],
+      "avoid": false,
+      "guess": "path@60",
+      "replan": false,
+      "road_vertices": false
+    }
+  }
+}

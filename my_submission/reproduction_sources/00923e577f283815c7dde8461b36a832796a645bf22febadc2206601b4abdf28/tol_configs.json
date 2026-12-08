@@ -1,0 +1,37 @@
+{
+  "default": {
+    "fric": 0.9999,
+    "goal_margin": 1e-05,
+    "road_margin": 0.0001,
+    "wfrac": 0.9999
+  },
+  "scenarios": {
+    "DEU_EssenCRC26P-60_19800_I-1": {
+      "N": [
+        14
+      ],
+      "avoid": false,
+      "guess": "line",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_EssenCRC26P-60_19803_I-1": {
+      "N": [
+        19
+      ],
+      "avoid": false,
+      "guess": "line",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_JenaCRC26P-22_20403_I-1": {
+      "N": [
+        25
+      ],
+      "avoid": false,
+      "guess": "line",
+      "replan": false,
+      "road_vertices": false
+    }
+  }
+}

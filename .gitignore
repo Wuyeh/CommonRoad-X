@@ -1,0 +1,52 @@
+# Python environments, caches and build output
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage*
+htmlcov/
+coverage.xml
+build/
+dist/
+*.egg-info/
+
+# Local credentials and editor state
+.env
+.env.*
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Generated results and notebook output
+/solutions/**
+!/solutions/.gitkeep
+/outputs/
+/tutorials/outputs/
+**/.ipynb_checkpoints/
+# Commit solutions.zip and submission.zip; expanded results stay ignored.
+*.log
+
+# Ignore downloaded course data in slim checkouts. Already tracked data in the
+# full repository remains tracked. See "python -m planner.fetch_data" and
+# planner/competition_data.py; motion primitives stay included in both layouts.
+/planner/assets/scenarios/public/
+/vendor/commonroad_search-*.whl
+/tests/
+/.commonroad-competition-data*
+
+# Local datasets and organizer scratch work
+/scenarios/
+/scenarios_phase_*/
+/scenarios*.zip
+/solution_visualization/
+/debug/
+/organizer/
+/internal/
+/requirements*.txt

@@ -1,0 +1,42 @@
+{
+  "default": {
+    "fric": 0.99995,
+    "goal_margin": 7e-06,
+    "iters": 54,
+    "road_margin": 0.00017,
+    "road_vertices": true,
+    "wfrac": 0.99995
+  },
+  "scenarios": {
+    "DEU_ErlangenCRC26P-23_67720_I-1": {
+      "N": [
+        63
+      ],
+      "body_hp": [
+        [
+          42,
+          45,
+          0.62208848,
+          0.78294695,
+          -5.3575
+        ]
+      ],
+      "guess": "own"
+    },
+    "DEU_ErlangenCRC26P-23_67725_I-1": {
+      "N": [
+        59
+      ],
+      "body_hp": [
+        [
+          37,
+          40,
+          0.62208848,
+          0.78294695,
+          -5.3836
+        ]
+      ],
+      "guess": "own"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+ "default": {
+  "fric": 0.99999,
+  "goal_margin": 2e-08,
+  "road_margin": 1e-05,
+  "wfrac": 0.99999
+ },
+ "scenarios": {
+  "DEU_EssenCRC26P-52_69346_I-1": {
+   "N": [
+    71,
+    72,
+    73
+   ],
+   "avoid": false,
+   "clear_h": 5,
+   "guess": "path",
+   "iters": 54,
+   "replan": false,
+   "road_vertices": false
+  },
+  "DEU_IbbenbuerenCRC26E-10_13103_I-1": {
+   "N": [
+    85,
+    86,
+    87
+   ],
+   "avoid": false,
+   "clear_h": 5,
+   "guess": "path",
+   "iters": 54,
+   "replan": false,
+   "road_vertices": true
+  },
+  "DEU_IbbenbuerenCRC26E-7_13305_I-1": {
+   "N": [
+    125,
+    126,
+    127
+   ],
+   "avoid": false,
+   "clear_h": 5,
+   "guess": "path",
+   "iters": 54,
+   "replan": false,
+   "road_vertices": true
+  }
+ }
+}

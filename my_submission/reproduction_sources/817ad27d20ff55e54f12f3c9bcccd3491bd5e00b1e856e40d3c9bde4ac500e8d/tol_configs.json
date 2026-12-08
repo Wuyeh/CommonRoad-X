@@ -1,0 +1,136 @@
+{
+  "default": {
+    "fric": 0.9999,
+    "goal_margin": 1e-05,
+    "road_margin": 0.0001,
+    "wfrac": 0.9999
+  },
+  "scenarios": {
+    "DEU_AugsburgCRC26P-23_16300_I-1": {
+      "N": [
+        19
+      ],
+      "avoid": false,
+      "guess": "path",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_AugsburgCRC26P-23_16302_I-1": {
+      "N": [
+        22
+      ],
+      "avoid": false,
+      "guess": "path",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_AugsburgCRC26P-32_16700_I-1": {
+      "N": [
+        14
+      ],
+      "avoid": false,
+      "guess": "line",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_AugsburgCRC26P-32_16703_I-1": {
+      "N": [
+        16
+      ],
+      "avoid": false,
+      "guess": "line",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_ErlangenCRC26P-4_17900_I-1": {
+      "N": [
+        17
+      ],
+      "avoid": false,
+      "guess": "path@10",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_EssenCRC26P-60_19800_I-1": {
+      "N": [
+        14
+      ],
+      "avoid": false,
+      "guess": "line",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_EssenCRC26P-60_19803_I-1": {
+      "N": [
+        19
+      ],
+      "avoid": false,
+      "guess": "line",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_FlensburgCRC26E-71_11400_I-1": {
+      "N": [
+        15
+      ],
+      "avoid": false,
+      "guess": "path",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_FlensburgCRC26E-71_11402_I-1": {
+      "N": [
+        18
+      ],
+      "avoid": false,
+      "guess": "path",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_FlensburgCRC26E-92_11602_I-1": {
+      "N": [
+        22
+      ],
+      "avoid": false,
+      "guess": "path@60",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_JenaCRC26P-22_20400_I-1": {
+      "N": [
+        22
+      ],
+      "avoid": false,
+      "guess": "line",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_JenaCRC26P-22_20403_I-1": {
+      "N": [
+        25
+      ],
+      "avoid": false,
+      "guess": "line",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_JenaCRC26P-36_20500_I-1": {
+      "N": [
+        24
+      ],
+      "avoid": false,
+      "guess": "path",
+      "replan": false,
+      "road_vertices": false
+    },
+    "DEU_JenaCRC26P-36_20506_I-1": {
+      "N": [
+        32
+      ],
+      "avoid": false,
+      "guess": "path@60",
+      "replan": false,
+      "road_vertices": false
+    }
+  }
+}

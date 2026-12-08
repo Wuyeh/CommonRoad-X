@@ -1,0 +1,33 @@
+{
+  "default": {
+    "clear_h": 5,
+    "emax_accept": 0.00099,
+    "fric": 0.99999,
+    "goal_margin": 6e-08,
+    "repair_count": 1,
+    "road_margin": 2e-07,
+    "road_vertices": false,
+    "thmax_accept": 0.00099,
+    "wfrac": 0.99999
+  },
+  "scenarios": {
+    "DEU_AugsburgCRC26P-16_16100_I-1": {
+      "N": [
+        45
+      ],
+      "guess": "own-controls"
+    },
+    "DEU_GueterslohCRC26E-20_11900_I-1": {
+      "N": [
+        34
+      ],
+      "guess": "own-controls"
+    },
+    "DEU_LohmarCRC26E-53_13900_I-1": {
+      "N": [
+        28
+      ],
+      "guess": "own-controls"
+    }
+  }
+}
