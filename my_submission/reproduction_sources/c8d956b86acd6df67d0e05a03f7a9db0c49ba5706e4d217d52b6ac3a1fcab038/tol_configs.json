@@ -1,1 +1,0 @@
-{"default":{"road_margin":1e-05,"goal_margin":2e-08,"fric":0.99999,"wfrac":0.99999},"scenarios":{"DEU_EssenCRC26P-19_68511_I-1":{"N":[58],"guess":"deployed","road_vertices":true,"avoid":false,"replan":false,"iters":54,"clear_h":5}}}

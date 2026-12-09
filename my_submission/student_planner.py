@@ -1,19 +1,7 @@
-"""Entry point of the submission: one exact-KS whole-drive planner per public scenario.
+"""Dispatch each public scenario to its BMW 320i KS planner.
 
-dispatch.json maps every public scenario ID to the planner source that drives it. Each source is a complete
-planner (its own student_planner.py with create_planner(), tolplanner.TolPlanner and per-scenario settings in
-tol_configs.json) in reproduction_sources/<source id>/. All sources use the BMW 320i and the KS vehicle model.
-Running this submission on a public scenario with the official runner, e.g.
-
-    python -m planner --submission my_submission --scenarios planner/assets/scenarios/public/<scenario id>.xml
-
-reproduces the saved drive of that scenario (see environment.md for the one extra package).
-
-Replanning interval: the submission uses 200 steps. The framework cuts every returned trajectory to at most that
-many states and calls the planner again when they are used up, so each source decides how many planned states it
-hands over per call. Most sources hand over 5 states per call. The source whole_plan_handover hands over its
-complete plan at the first call; the framework then announces the whole ego route to the traffic simulation
-(simulation/ego_routes.py), see environment.md.
+The framework accepts up to 200 states per call. The selected planner controls
+how many it hands over. See environment.md for the pinned runtime and replay command.
 """
 import importlib
 import importlib.util

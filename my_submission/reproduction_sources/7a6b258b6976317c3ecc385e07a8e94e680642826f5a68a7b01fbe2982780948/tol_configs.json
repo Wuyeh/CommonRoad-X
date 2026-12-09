@@ -1,1 +1,0 @@
-{"default":{"road_margin":5e-05,"goal_margin":5e-07,"fric":0.99995,"wfrac":0.99995},"scenarios":{"DEU_AugsburgCRC26P-32_16603_I-1":{"N":[42],"guess":"route","replan":false,"avoid":false}}}

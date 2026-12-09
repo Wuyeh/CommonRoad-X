@@ -1,0 +1,167 @@
+{
+ "note": "Totals of the complete submissions pushed from 22 to 29 November 2026, scored by the local official evaluator of that time (rules before the 2 December checks).",
+ "pushes": [
+  {
+   "label": "f2",
+   "commit": "c27d5fc",
+   "date": "2026-11-22T09:08:00+01:00",
+   "total": 14972.31
+  },
+  {
+   "label": "f4",
+   "commit": "5f5190c",
+   "date": "2026-11-22T18:56:00+01:00",
+   "total": 11090.31
+  },
+  {
+   "label": "f5",
+   "commit": "bb7673d",
+   "date": "2026-11-22T23:25:00+01:00",
+   "total": 9405.95
+  },
+  {
+   "label": "f6",
+   "commit": "8a5ca55",
+   "date": "2026-11-23T08:44:00+01:00",
+   "total": 9235.48
+  },
+  {
+   "label": "f7",
+   "commit": "821f12a",
+   "date": "2026-11-23T16:17:00+01:00",
+   "total": 8455.19
+  },
+  {
+   "label": "f10",
+   "commit": "7dd72d9",
+   "date": "2026-11-24T13:47:00+01:00",
+   "total": 7997.9
+  },
+  {
+   "label": "f11",
+   "commit": "0e62aef",
+   "date": "2026-11-24T18:05:00+01:00",
+   "total": 7806.34
+  },
+  {
+   "label": "f12",
+   "commit": "5891a35",
+   "date": "2026-11-24T21:13:00+01:00",
+   "total": 7777.19
+  },
+  {
+   "label": "f14",
+   "commit": "7a0ee9c",
+   "date": "2026-11-25T08:34:00+01:00",
+   "total": 7712.24
+  },
+  {
+   "label": "f15-1",
+   "commit": "2323b2c",
+   "date": "2026-11-25T09:26:00+01:00",
+   "total": 7547.35
+  },
+  {
+   "label": "f15-2",
+   "commit": "fb9f1a2",
+   "date": "2026-11-25T10:38:00+01:00",
+   "total": 7546.76
+  },
+  {
+   "label": "f16a",
+   "commit": "cc87dda",
+   "date": "2026-11-25T14:42:00+01:00",
+   "total": 7533.14
+  },
+  {
+   "label": "f16b",
+   "commit": "d5ba389",
+   "date": "2026-11-25T16:08:00+01:00",
+   "total": 7529.46
+  },
+  {
+   "label": "f16c",
+   "commit": "39ebfb2",
+   "date": "2026-11-25T19:30:00+01:00",
+   "total": 7499.57
+  },
+  {
+   "label": "f16d",
+   "commit": "d4192be",
+   "date": "2026-11-25T22:15:00+01:00",
+   "total": 7497.83
+  },
+  {
+   "label": "f16e",
+   "commit": "b5e066f",
+   "date": "2026-11-26T11:58:00+01:00",
+   "total": 7495.59
+  },
+  {
+   "label": "f17",
+   "commit": "5124969",
+   "date": "2026-11-27T07:21:00+01:00",
+   "total": 7452.03
+  },
+  {
+   "label": "f18",
+   "commit": "56e30dd",
+   "date": "2026-11-27T08:59:00+01:00",
+   "total": 7440.82
+  },
+  {
+   "label": "f19",
+   "commit": "a6a934b",
+   "date": "2026-11-27T11:21:00+01:00",
+   "total": 7440.06
+  },
+  {
+   "label": "f20",
+   "commit": "cff8a22",
+   "date": "2026-11-27T11:33:00+01:00",
+   "total": 7426.3
+  },
+  {
+   "label": "f21",
+   "commit": "a9079c5",
+   "date": "2026-11-27T11:52:00+01:00",
+   "total": 7425.86
+  },
+  {
+   "label": "f22",
+   "commit": "3e12cb9",
+   "date": "2026-11-27T14:51:00+01:00",
+   "total": 7425.85
+  },
+  {
+   "label": "f23",
+   "commit": "fc549ea",
+   "date": "2026-11-27T16:56:00+01:00",
+   "total": 7398.16
+  },
+  {
+   "label": "f24",
+   "commit": "a94ed70",
+   "date": "2026-11-27T20:40:00+01:00",
+   "total": 7398.16
+  },
+  {
+   "label": "f25",
+   "commit": "4aeb318",
+   "date": "2026-11-28T08:06:00+01:00",
+   "total": 7352.12
+  },
+  {
+   "label": "f26",
+   "commit": "f36ab50",
+   "date": "2026-11-28T16:23:00+01:00",
+   "total": 7241.05
+  },
+  {
+   "label": "f27",
+   "commit": "eeb504f",
+   "date": "2026-11-29T04:38:00+01:00",
+   "total": 7184.01
+  }
+ ]
+}

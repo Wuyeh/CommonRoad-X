@@ -1,0 +1,128 @@
+{
+ "default": {},
+ "scenarios": {
+  "DEU_FlensburgCRC26E-39_11303_I-1": {
+   "N": [
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63
+   ],
+   "guess": [
+    "path",
+    "line",
+    "path@10"
+   ],
+   "forecast": {
+    "margin_still": 0.005,
+    "margin_move": 0.01,
+    "margin_growth": 0.001,
+    "near": 30,
+    "accel_time": 3.0,
+    "check_ratio": 0.8
+   }
+  },
+  "DEU_AugsburgCRC26P-22_16205_I-1": {
+   "N": [
+    60,
+    61,
+    62,
+    63,
+    64
+   ],
+   "guess": [
+    "path",
+    "line",
+    "path@10"
+   ],
+   "forecast": {}
+  },
+  "DEU_GueterslohCRC26E-20_11800_I-1": {
+   "N": [
+    34,
+    35,
+    36,
+    37,
+    38
+   ],
+   "guess": [
+    "path",
+    "line",
+    "path@10"
+   ],
+   "forecast": {
+    "yield_rule": false,
+    "margin_still": 0.002,
+    "margin_move": 0.01,
+    "margin_growth": 0.001,
+    "near": 20
+   }
+  },
+  "DEU_AugsburgCRC26P-12_66033_I-1": {
+   "N": [
+    66,
+    67,
+    68,
+    69,
+    70
+   ],
+   "guess": [
+    "path",
+    "line",
+    "path@10"
+   ],
+   "forecast": {
+    "margin_still": 0.005,
+    "margin_move": 0.01,
+    "margin_growth": 0.001,
+    "near": 30,
+    "accel_time": 3.0,
+    "check_ratio": 0.8
+   }
+  },
+  "DEU_AugsburgCRC26P-12_66031_I-1": {
+   "N": [
+    66,
+    67,
+    68,
+    69,
+    70
+   ],
+   "guess": [
+    "path",
+    "line",
+    "path@10"
+   ],
+   "forecast": {
+    "margin_still": 0.03,
+    "margin_move": 0.05,
+    "margin_growth": 0.004,
+    "near": 15
+   }
+  },
+  "DEU_LohmarCRC26E-31_63522_I-1": {
+   "N": [
+    38,
+    39,
+    40,
+    41,
+    42
+   ],
+   "guess": [
+    "path",
+    "line",
+    "path@10"
+   ],
+   "forecast": {
+    "yield_rule": false,
+    "margin_still": 0.01,
+    "margin_move": 0.03,
+    "margin_growth": 0.003,
+    "near": 15
+   }
+  }
+ }
+}

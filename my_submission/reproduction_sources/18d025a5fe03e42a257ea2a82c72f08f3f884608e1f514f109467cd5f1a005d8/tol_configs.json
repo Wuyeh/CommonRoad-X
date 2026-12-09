@@ -1,1 +1,0 @@
-{"scenarios":{"DEU_IbbenbuerenCRC26E-10_13100_I-1":{"N":[57],"guess":["line","curve"],"road_vertices":true,"road_margin":1e-05,"goal_margin":5e-08,"avoid":false,"replan":false,"clear_h":5,"iters":54,"fric":0.9999,"wfrac":0.99995,"entry_side":0,"public_lat":-0.024,"fraction":1.0}}}

@@ -7,14 +7,14 @@
 
 Trajectory planning for the **CommonRoad Motion Planning Competition 2026** (Urban track, Stage 1).
 A whole-drive trajectory optimizer that minimizes the official SM1 cost under the exact kinematic single-track (KS)
-vehicle model and drives closed-loop in the organizers' interactive SUMO traffic simulation, together with the tooling
-used to verify and reproduce every submitted drive.
+vehicle model and drives closed-loop in the organizers' interactive SUMO traffic simulation, planning only from what
+it can observe at run time, together with the tooling used to verify and reproduce every submitted drive.
 
 > The official competition description is the `README.md` in the repository root (unchanged). This page describes the project itself.
 
 <table>
   <tr>
-    <td><img src="../docs/media/flensburg_11303.gif" width="420" alt="Flensburg 11303: the ego vehicle crosses a busy junction between moving vehicles"></td>
+    <td><img src="../docs/media/flensburg_11303.gif" width="420" alt="Flensburg 11303: the ego vehicle waits at a busy junction for the crossing vehicle that has priority, then turns"></td>
     <td><img src="../docs/media/essen_69346.gif" width="420" alt="Essen 69346: the ego turns at a junction while crossing traffic gives way"></td>
   </tr>
   <tr>
@@ -30,39 +30,43 @@ used to verify and reproduce every submitted drive.
 | | |
 |---|---|
 | Valid drives | **100 of 100** public scenarios (collision-free, on the road, goal reached in time) |
-| Total SM1 cost | **6522.59** over the 100 drives (lower is better) |
+| Total SM1 cost | **6782.85** over the 100 drives (lower is better) |
+| Information used | every drive is planned from the map, the planning problem and the traffic observed up to the current time step; the planner sources contain no recorded traffic and no trajectory or control sequence fitted against traffic |
 | Vehicle model | exact KS in every transition: simulating the official BMW 320i KS model with the inputs implied by the saved states reproduces each next state within 3.9e-6 m and 5.0e-8 rad |
 | Reproducibility | one planner entry point for all scenarios; every drive was produced twice from the submitted source with identical trajectories and identical traffic, and carries the hash of that source in its metadata |
 
 ### Optimization progress
 
-The checks were tightened on 2 December 2026 (BMW 320i only, KS consistency of every transition). The chart shows
-every submission made under these checks; all of them use exact KS drives.
+The grey line shows the complete submissions from 22 to 29 November 2026 under the rules of that time. The checks
+were tightened on 2 December (BMW 320i only, KS consistency of every transition); the blue line shows the exact-KS
+packages from then on. The last point is the final package, in which every drive is planned from run-time
+information only: in the traffic scenarios the planner now forecasts the other road users from what it observes,
+which costs more than before in a few of them (most in Flensburg 11303).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../docs/media/sm1_by_submission_dark.png">
-  <img src="../docs/media/sm1_by_submission_light.png" alt="Total SM1 by submission: 7220.0 on 2 December, 6615.2 the same evening, 6527.0 on 3 December, 6522.6 on 8 December" width="760">
+  <img src="../docs/media/sm1_by_submission_light.png" alt="Total SM1 by submission: 14972.3 for the first complete submission on 22 November, 7184.0 on 29 November under the earlier rules; under the December checks 7220.0 on 2 December, 6522.6 on 8 December, and 6782.8 for the final package" width="760">
 </picture>
 
-Most of the remaining cost sits in a few junction scenarios, and that is also where the optimization paid off:
+Most of the remaining cost sits in a few junction scenarios, and that is also where most of the change happened:
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../docs/media/reduction_by_scenario_dark.png">
-  <img src="../docs/media/reduction_by_scenario_light.png" alt="Reduction per scenario: Erlangen 67720 508.6, Erlangen 67725 108.6, Flensburg 11303 46.2, Essen 69246 19.4, Essen 69346 6.6, other 95 scenarios 8.1" width="760">
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/media/change_by_scenario_dark.png">
+  <img src="../docs/media/change_by_scenario_light.png" alt="Change per scenario from the first package under the December checks to the final package: Erlangen 67720 -450.3, Erlangen 67725 -58.7, Essen 69246 -19.4, Essen 69346 -6.6, Flensburg 11303 +86.1, other 95 scenarios +11.7" width="760">
 </picture>
 
-| Scenario | First package under the December checks | Current | Change |
+| Scenario | First package under the December checks | Final | Change |
 |---|---:|---:|---:|
-| Erlangen 67720 (left turn) | 1245.00 | 736.41 | -40.9 % |
-| Erlangen 67725 (left turn) | 604.21 | 495.63 | -18.0 % |
-| Flensburg 11303 (junction) | 90.04 | 43.82 | -51.3 % |
+| Erlangen 67720 (left turn) | 1245.00 | 794.71 | -36.2 % |
+| Erlangen 67725 (left turn) | 604.21 | 545.48 | -9.7 % |
+| Flensburg 11303 (junction) | 90.04 | 176.13 | +95.6 % |
 | Essen 69246 (junction) | 89.80 | 70.42 | -21.6 % |
 | Essen 69346 (junction) | 74.50 | 67.92 | -8.8 % |
-| **All 100 scenarios** | **7220.00** | **6522.59** | **-9.7 %** |
+| **All 100 scenarios** | **7220.00** | **6782.85** | **-6.1 %** |
 
-The other 95 scenarios were already close to their optimum in the first package (96 of 100 scenarios are cheaper
-now, none is more expensive). For reference, the first complete submission on 22 November 2026, under the rules in
-force then, scored 14972.
+83 of the 100 scenarios are cheaper than in the first package and 12 cost the same. Five traffic scenarios cost
+more (Flensburg 11303, Augsburg 66033, 16205 and 66031, Gütersloh 11800): there the planner now waits for, or keeps
+a margin to, vehicles whose behaviour it can only forecast from the current observation.
 
 ## Optimizations
 
@@ -77,17 +81,22 @@ force then, scored 14972.
 3. **Exact vehicle model in the output.** The trajectory handed to the simulation is the official KS dynamics
    integrated with the planned inputs, not the optimizer's iterate. The evaluator's consistency tolerance is never
    used to lower the cost.
-4. **Interaction with traffic.** In closed loop, each chunk of the plan is checked against the prediction from the
-   currently observed traffic, and the planner re-optimizes from the executed state when a conflict is predicted. The
-   junction scenarios above account for almost all of the 697 cost units gained under the December checks.
+4. **Planning from run-time information.** The planners use the map, the planning problem and the traffic observed
+   up to the current time step, nothing else. In the traffic scenarios the planner forecasts the other road users
+   from the current observation (standing vehicles stay, moving vehicles keep their speed or brake, vehicles that
+   have to yield slow down), optimizes the whole drive against that forecast, and re-optimizes from the executed
+   state when a new observation conflicts with the rest of the plan.
 5. **Route hand-over to the traffic simulation.** The framework passes the ego states it receives to SUMO as the
    ego's intended route. Handing over the complete plan at the first call (replanning interval 200) lets crossing
    traffic give way as it would to any vehicle with a known route: -3.83 in Essen 69346 and -0.31 in Ibbenbüren 13103.
 6. **Horizon and step-count search.** The number of time steps to the goal is searched per scenario, and the
    cheapest plan that passes a numerical acceptance test is kept (for example one step less in Ibbenbüren 13305).
-7. **Scenario-specific planner sources.** In 11 scenarios a dedicated source plans the whole drive from what is
-   observable at the start: the lead vehicle at a lane fork (Augsburg 16603, 16604), a lane-change path or passing
-   clearance on US 101 (30502, 30882, 30940), and entry curves built from the public goal geometry (six scenarios).
+7. **Planners for lead vehicles and junctions.** A generic planner reads the map and the vehicles of the current
+   observation and selects a manoeuvre (lane fork with a lead vehicle, turn in traffic, free drive) in seven
+   scenarios. At the two Erlangen left turns the planner identifies the lead vehicle, plans a pass that stays clear
+   of the region the lead vehicle could occupy when braking, checks every step against new observations and falls
+   back to following. Nine further scenarios use entry curves built from the public goal geometry or a lane-change
+   path on US 101 chosen from the observation at the start.
 8. **Reproducibility by construction.** A single entry point (`student_planner.py`) dispatches each scenario to its
    planner source; single-thread numerics and a fixed hash seed make repeated runs produce identical drives and
    identical traffic.
@@ -99,8 +108,9 @@ force then, scored 14972.
   and delegates each scenario to its source in `reproduction_sources/<source id>/` (optimizer, closed-loop planner
   and per-scenario settings such as horizon length and margins in plain JSON). Running the submission on a scenario
   reproduces its saved drive.
-- **Hand-over.** The replanning interval is 200 steps; most sources hand over 5 states per call, the sources named
-  above hand over the complete plan. Details are in `environment.md`.
+- **Hand-over.** The replanning interval is 200 steps; in 79 scenarios the source hands over 5 states per call, in
+  19 the complete plan, and at the two Erlangen left turns one state per call. Details, including the per-scenario
+  settings and the start guesses taken from our own earlier ego drives, are in `environment.md`.
 
 ## Verification
 
@@ -111,6 +121,9 @@ Checks used for the submissions:
   for state including the recorded traffic.
 - A direct model test that simulates the official KS dynamics over every saved transition and reports the largest
   deviation (the numbers in the results table).
+- A review of every planner source for the data it contains: per-scenario settings and, in some road-only
+  optimizers, start guesses from our own earlier ego drives; no recorded traffic and no trajectory or control
+  sequence fitted against traffic.
 - The content hash of the submitted planner source in every drive's metadata, and a checksum manifest for delivery.
 
 ## Repository layout
@@ -121,7 +134,7 @@ Checks used for the submissions:
 | `solutions.zip` | The submitted drives: scenario with recorded traffic, solution and metadata for each of the 100 scenarios |
 | `submission.zip` | The planner source as submitted for reproduction |
 | `environment.md` | Reproduction notes: the one extra package, the run command, the replanning interval and the planner sources |
-| `docs/media/` | Animations and charts on this page; `docs/tools/` has the scripts that made them and the per-scenario costs of every submission in the progress chart |
+| `docs/media/` | Animations and charts on this page; `docs/tools/` has the scripts that made them, the per-scenario costs of the exact-KS submissions and the totals of the earlier submissions in the progress chart |
 | `planner/`, `simulation/`, `commonroad_rp/`, `vendor/`, `tools/`, `tutorials/` | Official competition framework by the Technical University of Munich, Professorship Cyber-Physical Systems, unmodified |
 
 ## Running a scenario
