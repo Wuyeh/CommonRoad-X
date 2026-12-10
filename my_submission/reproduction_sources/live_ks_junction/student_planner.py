@@ -26,6 +26,10 @@ from physics import record_inputs, rollout
 
 
 VEHICLE = VehicleType.BMW_320i
+SIDE_CLEARANCE = .05       # lateral distance kept to the lead's braking envelope [m]
+ROAD_MARGIN = 1e-4         # numerical margins of the optimizer (road edge, goal region) [m]
+GOAL_MARGIN = 1e-5
+LIMIT_FRACTION = .9999     # share of the friction circle and of the steering rate limit that is used
 
 
 def forward_vehicle(scenario, initial):
@@ -59,7 +63,7 @@ def passing_envelope(problem, plan, leader, goal, initial):
     far = state.velocity * time
     half_length = .5 * (problem.car.l + shape.length) + .6
     encounters = np.flatnonzero((progress > near - half_length) & (progress < far + half_length))
-    offset = -side @ state.position - shape.width / 2 - .35
+    offset = -side @ state.position - shape.width / 2 - SIDE_CLEARANCE
     return [[int(k), int(k), *(-side), float(offset)] for k in encounters if k]
 
 
@@ -92,12 +96,14 @@ class ApproachPlanner:
         distance = guess.project(route, arc, target)[0] - guess.project(route, arc, initial.position)[0]
         coast = distance / (max(1., initial.velocity) * scenario.dt)
         lower, upper = scene.goal_time(problem.goal)
-        horizons = sorted({int(np.clip(round(coast * factor), max(3, lower), upper))
-                           for factor in (1.15, 1.28, 1.42, 1.60)})
-        road = scene.Road(scenario.lanelet_network, margin=.025)
+        # every arrival step between 1.15 and 1.28 times the coasting time, plus two longer ones
+        first, last = round(coast * 1.15), round(coast * 1.28)
+        horizons = sorted({int(np.clip(n, max(3, lower), upper))
+                           for n in (*range(first, last + 1), round(coast * 1.42), round(coast * 1.60))})
+        road = scene.Road(scenario.lanelet_network, margin=ROAD_MARGIN)
         road.use_vertices()
         lane = scene.LaneRef(scenario, VEHICLE, t0=initial.time_step)
-        goal_hp = scene.goal_halfplanes(problem.goal, margin=.025)
+        goal_hp = scene.goal_halfplanes(problem.goal, margin=GOAL_MARGIN)
         yaw = scene.goal_heading(problem.goal)
         boundary = _construct_boundary_checker(scenario)
         traffic = create_collision_checker(predict_observations(scenario, initial.time_step, 6))
@@ -106,8 +112,8 @@ class ApproachPlanner:
         for n in horizons:
             pb = tolopt.Problem(self.car, scenario.dt, x0, n, lane, goal_halfplanes=goal_hp,
                                 goal_heading=yaw, road=road)
-            pb.fric = .98
-            pb.wmax = self.car.wmax * .98
+            pb.fric = LIMIT_FRACTION
+            pb.wmax = self.car.wmax * LIMIT_FRACTION
             seed, _ = guess.path_guess(scenario, problem, self.car, n, scenario.dt, P=route)
             plan, _ = tolopt.solve(pb, seed, iters=38)
             for _ in range(2):

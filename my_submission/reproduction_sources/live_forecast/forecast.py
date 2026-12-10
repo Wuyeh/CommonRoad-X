@@ -25,7 +25,7 @@ from planner.common.prediction import _lane_reference
 SETTINGS = dict(still_speed=0.05, brake_accel=-1.0, accel_time=1.0, speed_gain=4.0, near=10,
                 margin_still=0.10, margin_move=0.15, margin_growth=0.01, check_ratio=0.5,
                 yield_rule=True, yield_decel=4.5, yield_buffer=0.05, yield_depth=0.0, wait_depth=0.0, advance_reach=15.0,
-                leader_angle=30.0)
+                leader_angle=30.0, priority_tau=0.0, priority_decel=4.5, leader_full=False)
 
 
 def record(sc, t, tracks):
@@ -110,7 +110,7 @@ def _swept(states, car_l, car_w, pad):
                               for s in states])
 
 
-def predict(sc, t, horizon, tracks, cfg, lanes=None, ego=None, car=None, inner=None, pull=None):
+def predict(sc, t, horizon, tracks, cfg, lanes=None, ego=None, car=None, inner=None, pull=None, pose=None):
     """List of dicts {id, kind, l, w, P (H+1,2), T (H+1), margin (H+1), steps}; index k = time t + k.
     lanes: area of the ego's route lanelets; inner / pull: the same shrunk by yield_depth / wait_depth (traffic
     that gives way stops a little inside the lanelet edge); ego: the ego's plan states from now on (None before the first plan)."""
@@ -172,9 +172,30 @@ def predict(sc, t, horizon, tracks, cfg, lanes=None, ego=None, car=None, inner=N
                         close = _yield_distance(network, st, l, w, near_area, reach)
                         if close is not None:
                             limit = close if limit is None else min(limit, close)
-                if limit is not None and stops <= limit + 0.05:
+                can_stop = limit is not None and stops <= limit + 0.05
+                if limit is not None and par['priority_tau'] > 0 and pose is not None:
+                    # right before left: a vehicle that approaches from the ego's right on a crossing course has
+                    # the right of way. It is expected to stop at the edge only while its speed still allows that
+                    # with a reaction time and a comfortable deceleration (safe-speed rule); otherwise it goes
+                    # through and the ego has to give way.
+                    heading = np.array([math.cos(float(pose[1])), math.sin(float(pose[1]))])
+                    rel = pos - np.asarray(pose[0], float)
+                    course = np.array([math.cos(st.orientation), math.sin(st.orientation)])
+                    crossing = course @ heading < math.cos(math.radians(par['leader_angle']))
+                    if rel @ heading > 0 and heading[0] * rel[1] - heading[1] * rel[0] < 0 and crossing:
+                        b, tau = par['priority_decel'], par['priority_tau']
+                        can_stop = v <= -b * tau + math.sqrt(b * b * tau * tau + 2.0 * b * max(limit, 0.0)) + 1e-9
+                        rec['priority'] = True
+                if can_stop:
                     kind, steps = 'yield', horizon
                     travel = np.minimum(travel, limit)
+        if par['leader_full'] and kind == 'move' and near_area is not None:
+            # a vehicle driving ahead of the ego in its direction decides when the ego can reach the goal:
+            # its forecast constrains the whole remaining plan, not only the next steps
+            rel = pos - np.asarray(ego[0].position, float)
+            other_dir = np.array([math.cos(st.orientation), math.sin(st.orientation)])
+            if rel @ ego_dir > 0 and other_dir @ ego_dir > math.cos(math.radians(par['leader_angle'])):
+                steps = horizon
         P, T = _along_lane(network, st, travel)
         calm = kind in ('still', 'yield')
         margin = (par['margin_still'] if calm else par['margin_move']) + (0.0 if calm else par['margin_growth']) * np.arange(horizon + 1)

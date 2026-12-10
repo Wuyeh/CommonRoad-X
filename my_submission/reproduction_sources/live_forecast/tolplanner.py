@@ -265,7 +265,8 @@ class TolPlanner:
                             orientation=float(problem.initial_state.orientation),
                             velocity=float(problem.initial_state.velocity), steering_angle=0.0, time_step=t)
             Ns = cfg['N'] if isinstance(cfg['N'], list) else [cfg['N']]
-            boxes = forecast.predict(sc, t, max(Ns), self.tracks, cfg, self.lanes, inner=self.inner, pull=self.pull)
+            boxes = forecast.predict(sc, t, max(Ns), self.tracks, cfg, self.lanes, inner=self.inner, pull=self.pull,
+                                     pose=(start.position, start.orientation))
             best = self._optimize(sc, problem, cfg, start, t, boxes, [n - t for n in Ns])
             if best is None:
                 raise RuntimeError('TolPlanner: no valid plan')
@@ -275,11 +276,13 @@ class TolPlanner:
         if cur is None or np.linalg.norm(np.asarray(problem.initial_state.position) - cur.position) > 1e-6:
             raise RuntimeError('TolPlanner: executed state left the plan')
         remaining = [self.states[k] for k in sorted(self.states) if k >= t]
-        boxes = forecast.predict(sc, t, len(remaining) + 3, self.tracks, cfg, self.lanes, remaining, self.car, self.inner, self.pull)
+        boxes = forecast.predict(sc, t, len(remaining) + 3, self.tracks, cfg, self.lanes, remaining, self.car, self.inner, self.pull,
+                                 pose=(cur.position, cur.orientation))
         gap = forecast.worst_gap(remaining, boxes, self.car.l, self.car.w, ratio)
         print('TolPlanner observed', json.dumps(dict(t=t, gap=None if gap is None else [round(gap[0], 4), *gap[1:]],
               near={b['id']: [b['kind'], round(b['v'], 2), None if b['a'] is None else round(b['a'], 2), round(float(np.linalg.norm(b['P'][-1] - b['P'][0])), 2)] for b in boxes if np.linalg.norm(b['P'][0] - cur.position) < 25})), flush=True)
         conflict = gap is not None and gap[0] < 0.0
+        step = int(cfg.get('interval', self.interval))  # states handed over per call (scenario setting)
         if cfg['replan'] and (conflict or cfg['improve'] > 0) and len(remaining) > 3 and t > 0:
             prefix = [self.states[k] for k in sorted(self.states) if k < t]
             M = len(remaining) - 1
@@ -291,8 +294,8 @@ class TolPlanner:
                 self.states.update({s.time_step: s for s in best[1]})
                 print('TolPlanner replanned', json.dumps(dict(best[2], old=old, conflict=conflict)), flush=True)
             elif conflict:
-                near = forecast.worst_gap(remaining[:self.interval + 1], boxes, self.car.l, self.car.w, 0.0)
+                near = forecast.worst_gap(remaining[:step + 1], boxes, self.car.l, self.car.w, 0.0)
                 print('TolPlanner kept plan under forecast conflict', json.dumps(dict(t=t, near=near)), flush=True)
                 if near is not None and near[0] < 0.0:
                     raise RuntimeError('TolPlanner: no clear plan for the next interval')
-        return Trajectory(t + 1, [self.states[k] for k in range(t + 1, t + 1 + self.interval) if k in self.states])
+        return Trajectory(t + 1, [self.states[k] for k in range(t + 1, t + 1 + step) if k in self.states])

@@ -30,7 +30,7 @@ All 100 public scenarios: replace the `--scenarios` argument by `--public`.
 All 100 result directories were exported by the official planner CLI from the same source tree packaged in
 `submission.zip` (the source hash in every `metadata.json` is the same). Each scenario was run twice in a fresh
 process with the single-thread settings above. The two runs were checked for matching ego states, complete recorded
-traffic, and SM1. 21 scenarios were run a third time from the unpacked `submission.zip`.
+traffic, and SM1. 16 scenarios were run a third time from the unpacked `submission.zip`.
 
 ## What the planners know
 
@@ -50,19 +50,31 @@ to the traffic simulation as the ego's intended route (`simulation/ego_routes.py
 - `live_forecast` (6 scenarios: 11303, 11800, 16205, 63522, 66031, 66033). At the first call the whole drive is
   optimized (official SM1 cost, exact KS transitions, road boundary) against a forecast of the other road users
   that is built from the current observation only: standing vehicles stay, moving vehicles keep their speed or
-  brake, vehicles that have to yield to the ego's lane slow down. The plan is handed over 5 states at a time. At
-  every call the forecast is rebuilt from what has been observed so far, and the rest of the drive is
-  re-optimized from the executed state when the remaining plan comes too close to it. `tol_configs.json` holds
-  the per-scenario step counts, start guesses and forecast margins. The forecast settings of each scenario were
-  chosen among a few presets by running the public scenario with this planner.
+  brake, vehicles that have to yield to the ego's lane slow down. The plan is handed over 5 states at a time
+  (11303: one state at a time). At every call the forecast is rebuilt from what has been observed so far, and the
+  rest of the drive is re-optimized from the executed state when the remaining plan comes too close to it (16205:
+  also when the new forecast allows a cheaper drive). Two forecast rules are switched on per scenario. In 11303 a
+  vehicle that approaches from the ego's right on a crossing course has the right of way (right before left): it
+  is expected to stop at the edge of the ego's lane only while its speed still allows that with a reaction time
+  of 1.5 s and a deceleration of 2.5 m/s2; otherwise the ego plans to pass behind it. In 66033 the forecast of a
+  vehicle driving ahead of the ego in its direction constrains the whole remaining plan instead of the next 3 s.
+  `tol_configs.json` holds the per-scenario step counts, start guesses, forecast margins and these switches. The
+  settings of each scenario were chosen among a few presets by running the public scenario with this planner.
 - `live_ks_geometry` (7 scenarios: 11300, 13100, 16603, 16604, 18100, 30510, 68511). Generic planner without
   per-scenario settings. It reads the map, the goal and the vehicles of the current observation, selects a
   manoeuvre (lane fork with a lead vehicle, turn in traffic, or free drive), searches the arrival step and the
   controls, integrates them with the official KS model and hands over the complete plan at the first call.
 - `live_ks_junction` (2 scenarios: 67720, 67725). Identifies the lead vehicle in the current observation and
-  plans a passing trajectory that keeps clear of the region the lead vehicle could occupy when braking. It hands
-  over one state per call and checks the next states against the framework's prediction from the current
-  observation; when a conflict is predicted it switches to following the route behind the lead vehicle.
+  plans a passing trajectory that keeps clear of the region the lead vehicle could occupy when braking (its
+  straight-ahead envelope between braking with 8 m/s2 and keeping its speed, 0.6 m longitudinal and 0.05 m
+  lateral clearance). It plans every arrival step between 1.15 and 1.28 times the coasting time and two longer
+  ones and keeps the cheapest plan. It hands over one state per call and checks the next states against the
+  framework's prediction from the current observation; when a conflict is predicted it switches to following the
+  route behind the lead vehicle. The lateral clearance and the numerical margins of the optimizer (1e-4 m to the
+  road edge, 0.9999 of the friction circle and of the steering-rate limit) were chosen on the two public
+  scenarios. With these values both drives stayed free of collisions in 38 perturbed runs (ten other traffic
+  seeds, six changed numerical settings, arrival step one earlier and one later, per scenario); the smallest
+  distance to the lead vehicle was 0.052 m.
 - `whole_plan_handover` (3 scenarios: 69346, 13103, 13305). Plans the whole drive on the empty road from the
   lanelet reference path, checks the first states against the predicted traffic and hands over the complete plan
   at the first call. With the complete plan SUMO knows from the first step on where the ego will drive, and

@@ -14,7 +14,7 @@ it can observe at run time, together with the tooling used to verify and reprodu
 
 <table>
   <tr>
-    <td><img src="../docs/media/flensburg_11303.gif" width="420" alt="Flensburg 11303: the ego vehicle waits at a busy junction for the crossing vehicle that has priority, then turns"></td>
+    <td><img src="../docs/media/flensburg_11303.gif" width="420" alt="Flensburg 11303: the ego vehicle rolls up to a busy junction, passes behind the crossing vehicle that has priority, then turns"></td>
     <td><img src="../docs/media/essen_69346.gif" width="420" alt="Essen 69346: the ego turns at a junction while crossing traffic gives way"></td>
   </tr>
   <tr>
@@ -30,7 +30,7 @@ it can observe at run time, together with the tooling used to verify and reprodu
 | | |
 |---|---|
 | Valid drives | **100 of 100** public scenarios (collision-free, on the road, goal reached in time) |
-| Total SM1 cost | **6782.85** over the 100 drives (lower is better) |
+| Total SM1 cost | **6557.88** over the 100 drives (lower is better) |
 | Information used | every drive is planned from the map, the planning problem and the traffic observed up to the current time step; the planner sources contain no recorded traffic and no trajectory or control sequence fitted against traffic |
 | Vehicle model | exact KS in every transition: simulating the official BMW 320i KS model with the inputs implied by the saved states reproduces each next state within 3.9e-6 m and 5.0e-8 rad |
 | Reproducibility | one planner entry point for all scenarios; every drive was produced twice from the submitted source with identical trajectories and identical traffic, and carries the hash of that source in its metadata |
@@ -39,34 +39,36 @@ it can observe at run time, together with the tooling used to verify and reprodu
 
 The grey line shows the complete submissions from 22 to 29 November 2026 under the rules of that time. The checks
 were tightened on 2 December (BMW 320i only, KS consistency of every transition); the blue line shows the exact-KS
-packages from then on. The last point is the final package, in which every drive is planned from run-time
-information only: in the traffic scenarios the planner now forecasts the other road users from what it observes,
-which costs more than before in a few of them (most in Flensburg 11303).
+packages from then on. From the second-to-last point on, every drive is planned from run-time information only:
+in the traffic scenarios the planner forecasts the other road users from what it observes, which at first cost more
+than before (most in Flensburg 11303). The last point is the final package, with better forecast rules for these
+scenarios: a right-before-left rule in Flensburg 11303 and a closer pass of the lead vehicle at the two Erlangen
+left turns.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../docs/media/sm1_by_submission_dark.png">
-  <img src="../docs/media/sm1_by_submission_light.png" alt="Total SM1 by submission: 14972.3 for the first complete submission on 22 November, 7184.0 on 29 November under the earlier rules; under the December checks 7220.0 on 2 December, 6522.6 on 8 December, and 6782.8 for the final package" width="760">
+  <img src="../docs/media/sm1_by_submission_light.png" alt="Total SM1 by submission: 14972.3 for the first complete submission on 22 November, 7184.0 on 29 November under the earlier rules; under the December checks 7220.0 on 2 December, 6522.6 on 8 December, 6782.8 on 9 December for the first package planned from run-time information only, and 6557.9 for the final package on 10 December" width="760">
 </picture>
 
 Most of the remaining cost sits in a few junction scenarios, and that is also where most of the change happened:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../docs/media/change_by_scenario_dark.png">
-  <img src="../docs/media/change_by_scenario_light.png" alt="Change per scenario from the first package under the December checks to the final package: Erlangen 67720 -450.3, Erlangen 67725 -58.7, Essen 69246 -19.4, Essen 69346 -6.6, Flensburg 11303 +86.1, other 95 scenarios +11.7" width="760">
+  <img src="../docs/media/change_by_scenario_light.png" alt="Change per scenario from the first package under the December checks to the final package: Erlangen 67720 -501.5, Erlangen 67725 -103.3, Flensburg 11303 -36.5, Essen 69246 -19.4, Essen 69346 -6.6, other 95 scenarios +5.1" width="760">
 </picture>
 
 | Scenario | First package under the December checks | Final | Change |
 |---|---:|---:|---:|
-| Erlangen 67720 (left turn) | 1245.00 | 794.71 | -36.2 % |
-| Erlangen 67725 (left turn) | 604.21 | 545.48 | -9.7 % |
-| Flensburg 11303 (junction) | 90.04 | 176.13 | +95.6 % |
+| Erlangen 67720 (left turn) | 1245.00 | 743.52 | -40.3 % |
+| Erlangen 67725 (left turn) | 604.21 | 500.93 | -17.1 % |
+| Flensburg 11303 (junction) | 90.04 | 53.49 | -40.6 % |
 | Essen 69246 (junction) | 89.80 | 70.42 | -21.6 % |
 | Essen 69346 (junction) | 74.50 | 67.92 | -8.8 % |
-| **All 100 scenarios** | **7220.00** | **6782.85** | **-6.1 %** |
+| **All 100 scenarios** | **7220.00** | **6557.88** | **-9.2 %** |
 
-83 of the 100 scenarios are cheaper than in the first package and 12 cost the same. Five traffic scenarios cost
-more (Flensburg 11303, Augsburg 66033, 16205 and 66031, Gütersloh 11800): there the planner now waits for, or keeps
-a margin to, vehicles whose behaviour it can only forecast from the current observation.
+84 of the 100 scenarios are cheaper than in the first package and 12 cost the same. Four traffic scenarios cost
+more (Augsburg 66033, 16205 and 66031, Gütersloh 11800): there the planner follows, or keeps a margin to, vehicles
+whose behaviour it can only forecast from the current observation.
 
 ## Optimizations
 
@@ -85,7 +87,9 @@ a margin to, vehicles whose behaviour it can only forecast from the current obse
    up to the current time step, nothing else. In the traffic scenarios the planner forecasts the other road users
    from the current observation (standing vehicles stay, moving vehicles keep their speed or brake, vehicles that
    have to yield slow down), optimizes the whole drive against that forecast, and re-optimizes from the executed
-   state when a new observation conflicts with the rest of the plan.
+   state when a new observation conflicts with the rest of the plan. In Flensburg 11303 a vehicle that approaches
+   from the right keeps its right of way unless it can still stop with a 1.5 s reaction time and 2.5 m/s2, so the
+   ego plans to pass behind it instead of waiting for it to stop: 176.13 became 53.49.
 5. **Route hand-over to the traffic simulation.** The framework passes the ego states it receives to SUMO as the
    ego's intended route. Handing over the complete plan at the first call (replanning interval 200) lets crossing
    traffic give way as it would to any vehicle with a known route: -3.83 in Essen 69346 and -0.31 in Ibbenbüren 13103.
@@ -108,8 +112,8 @@ a margin to, vehicles whose behaviour it can only forecast from the current obse
   and delegates each scenario to its source in `reproduction_sources/<source id>/` (optimizer, closed-loop planner
   and per-scenario settings such as horizon length and margins in plain JSON). Running the submission on a scenario
   reproduces its saved drive.
-- **Hand-over.** The replanning interval is 200 steps; in 79 scenarios the source hands over 5 states per call, in
-  19 the complete plan, and at the two Erlangen left turns one state per call. Details, including the per-scenario
+- **Hand-over.** The replanning interval is 200 steps; in 78 scenarios the source hands over 5 states per call, in
+  19 the complete plan, and in three (the two Erlangen left turns and Flensburg 11303) one state per call. Details, including the per-scenario
   settings and the start guesses taken from our own earlier ego drives, are in `environment.md`.
 
 ## Verification

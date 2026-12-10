@@ -17,8 +17,8 @@ THEMES = {
     "dark": dict(surface="#0d1117", text="#efefef", text2="#9c9c9c", grid="#30363d", series="#338ced",
                  early="#8c8c8c", up="#eb6263", down="#338ced"),
 }
-ORDER = ["f56", "f57", "f58a", "f59a", "f60a", "f61a", "f67b", "f67c", "b717e25", "f68a"]
-FIRST, FINAL = "f56", "f68a"
+ORDER = ["f56", "f57", "f58a", "f59a", "f60a", "f61a", "f67b", "f67c", "b717e25", "f68a", "f68b"]
+FIRST, FINAL = "f56", "f68b"
 NAMES = {
     "DEU_ErlangenCRC26P-23_67720_I-1": "Erlangen 67720 (left turn)",
     "DEU_ErlangenCRC26P-23_67725_I-1": "Erlangen 67725 (left turn)",
@@ -63,8 +63,9 @@ def totals_chart(d, early, th, out):
     note(ex[0], ey[0], f"{ey[0]:.1f}  first complete submission", 8, 2)
     note(ex[-1], ey[-1], f"{ey[-1]:.1f}", 0, -20, "center")
     note(sx[0], sy[0], f"{sy[0]:.1f}  first package under\nthe 2 December checks", 6, 30, "left")
-    note(sx[-2], sy[-2], f"{sy[-2]:.1f}", 0, -20, "center")
-    note(sx[-1], sy[-1], f"{sy[-1]:.1f}  final: every drive planned\nfrom run-time information only", 4, 12, "right")
+    note(sx[-3], sy[-3], f"{sy[-3]:.1f}", -28, -20, "center")
+    note(sx[-2], sy[-2], f"{sy[-2]:.1f}  every drive planned from\nrun-time information only", 10, 12, "right")
+    note(sx[-1], sy[-1], f"{sy[-1]:.1f}  final", 16, -20, "right")
     ax.text(ex[4], 8900, "rules before 2 December", color=th["text2"], fontsize=9.5, ha="left")
     ax.text(sx[1], 5850, "exact KS, BMW 320i", color=th["text2"], fontsize=9.5, ha="left")
     ax.xaxis.set_major_locator(mdates.DayLocator(bymonthday=[22, 25, 28, 1, 4, 7, 10]))
